@@ -1,0 +1,407 @@
+{
+  "role": "Software Engineer",
+  "location": "United States",
+  "generated_at": "2026-12-13T21:10:13+00:00",
+  "summary": "The United States market for Software Engineer features 331 relevant postings analysed, with 250 postings (75.5%) posted in the last 14 days. Median annual pay is USD 150,000 among the 65 postings that state pay.",
+  "insights": [
+    {
+      "category": "demand",
+      "statement": "There were 331 relevant postings analysed, with 250 postings (75.5%) posted in the last 14 days.",
+      "confidence": "High",
+      "supporting_postings": 331,
+      "out_of": 331,
+      "confidence_reason": "331 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_DEMAND"
+    },
+    {
+      "category": "employers",
+      "statement": "Top hiring employers include DataAnnotation with 62 postings and Meta with 46 postings, while the top 5 account for 51.1% of postings with a named employer.",
+      "confidence": "High",
+      "supporting_postings": 331,
+      "out_of": 331,
+      "confidence_reason": "331 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_EMPLOYERS"
+    },
+    {
+      "category": "pay_transparency",
+      "statement": "Only 65 of 331 postings (19.6%) state pay.",
+      "confidence": "High",
+      "supporting_postings": 65,
+      "out_of": 331,
+      "confidence_reason": "331 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_DISCLOSURE"
+    },
+    {
+      "category": "compensation",
+      "statement": "Median annual pay is USD 150,000, with a middle 50% ranging from USD 92,500 to USD 188,000.",
+      "confidence": "High",
+      "supporting_postings": 65,
+      "out_of": 331,
+      "confidence_reason": "65 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_SALARY"
+    },
+    {
+      "category": "skills",
+      "statement": "AI is requested in 74 of 331 postings (22.4%).",
+      "confidence": "High",
+      "supporting_postings": 74,
+      "out_of": 331,
+      "confidence_reason": "74 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_SKILL_1"
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Software Engineer",
+    "salary_band": {
+      "currency": "USD",
+      "period": "annual",
+      "low_p25": 92500.0,
+      "median": 150000.0,
+      "high_p75": 188000.0,
+      "postings_used": 65
+    },
+    "salary_note": "Band = middle 50% of 65 postings with stated pay (19.6% of postings disclose pay).",
+    "lead_skills": [
+      "AI",
+      "Java",
+      "Machine Learning",
+      "Grafana",
+      "DevOps",
+      "React",
+      "AWS",
+      "Spring Boot"
+    ],
+    "rationale": "Focus on highlighting prominent technical requirements like AI and Java while positioning compensation competitively against the median annual pay of USD 150,000."
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "Substantial, recent demand from many employers chasing the same profile; pay and ad quality matter.",
+    "confidence": "High"
+  },
+  "data_quality_notes": [
+    "Only 19.6% of postings disclose pay; salary figures describe disclosing employers only."
+  ],
+  "metrics": {
+    "demand": {
+      "postings_analysed": 331,
+      "api_total_matches_primary_query": 61910,
+      "with_valid_date": 331,
+      "posted_last_7d": 115,
+      "posted_last_14d": 250,
+      "posted_last_30d": 330,
+      "pct_last_14d": 75.5,
+      "median_age_days": 11.5,
+      "postings_with_employer": 331,
+      "distinct_employers": 95,
+      "top_employers": [
+        [
+          "DataAnnotation",
+          62
+        ],
+        [
+          "Meta",
+          46
+        ],
+        [
+          "Grafana Labs",
+          28
+        ],
+        [
+          "IBM",
+          18
+        ],
+        [
+          "Year Up United",
+          15
+        ],
+        [
+          "Jobot",
+          13
+        ],
+        [
+          "Capital One",
+          10
+        ],
+        [
+          "Photon",
+          6
+        ],
+        [
+          "Amazon Development Center U.S., Inc.",
+          5
+        ],
+        [
+          "Kforce Technology Staffing",
+          5
+        ]
+      ],
+      "top5_employer_share_pct": 51.1,
+      "top_titles": [
+        [
+          "backend engineer, central integrity",
+          42
+        ],
+        [
+          "full stack engineer",
+          34
+        ],
+        [
+          "software engineer",
+          25
+        ],
+        [
+          "software developer (part-time work from home) - ai trainer",
+          22
+        ],
+        [
+          "software developer (training program)",
+          15
+        ]
+      ],
+      "top_locations": [
+        [
+          "US",
+          19
+        ],
+        [
+          "Grand Central, Manhattan",
+          15
+        ],
+        [
+          "Northlake, DeKalb County",
+          8
+        ],
+        [
+          "Highland Park, Dallas",
+          8
+        ],
+        [
+          "Pimmit, Fairfax County",
+          7
+        ]
+      ]
+    },
+    "salary": {
+      "currency": "USD",
+      "period": "annual",
+      "postings_total": 331,
+      "disclosed_by_employer": 65,
+      "disclosure_rate_pct": 19.6,
+      "estimated_by_adzuna_ignored": 266,
+      "unusable_unit_or_value": 0,
+      "outliers_excluded": 0,
+      "postings_used": 65,
+      "median": 150000,
+      "p25": 92500,
+      "p75": 188000,
+      "min": 58240,
+      "max": 299000
+    },
+    "skills": {
+      "postings_with_extraction": 331,
+      "distinct_skills": 102,
+      "top_skills": [
+        {
+          "skill": "AI",
+          "postings": 74,
+          "pct": 22.4,
+          "variants_merged": [
+            "AI"
+          ]
+        },
+        {
+          "skill": "Java",
+          "postings": 31,
+          "pct": 9.4,
+          "variants_merged": [
+            "Core Java",
+            "Java"
+          ]
+        },
+        {
+          "skill": "Machine Learning",
+          "postings": 29,
+          "pct": 8.8,
+          "variants_merged": [
+            "ML",
+            "Machine Learning",
+            "machine learning"
+          ]
+        },
+        {
+          "skill": "Grafana",
+          "postings": 28,
+          "pct": 8.5,
+          "variants_merged": [
+            "Grafana"
+          ]
+        },
+        {
+          "skill": "DevOps",
+          "postings": 24,
+          "pct": 7.3,
+          "variants_merged": [
+            "DevOps"
+          ]
+        },
+        {
+          "skill": "React",
+          "postings": 17,
+          "pct": 5.1,
+          "variants_merged": [
+            "React",
+            "React.js",
+            "ReactJS"
+          ]
+        },
+        {
+          "skill": "AWS",
+          "postings": 14,
+          "pct": 4.2,
+          "variants_merged": [
+            "AWS"
+          ]
+        },
+        {
+          "skill": "Spring Boot",
+          "postings": 14,
+          "pct": 4.2,
+          "variants_merged": [
+            "Spring Boot"
+          ]
+        },
+        {
+          "skill": "Python",
+          "postings": 12,
+          "pct": 3.6,
+          "variants_merged": [
+            "Python"
+          ]
+        },
+        {
+          "skill": "TypeScript",
+          "postings": 11,
+          "pct": 3.3,
+          "variants_merged": [
+            "TypeScript",
+            "Typescript"
+          ]
+        },
+        {
+          "skill": "Angular",
+          "postings": 8,
+          "pct": 2.4,
+          "variants_merged": [
+            "Angular",
+            "AngularJS"
+          ]
+        },
+        {
+          "skill": "APIs",
+          "postings": 7,
+          "pct": 2.1,
+          "variants_merged": [
+            "APIs"
+          ]
+        },
+        {
+          "skill": "Node.js",
+          "postings": 7,
+          "pct": 2.1,
+          "variants_merged": [
+            "Node",
+            "Node.js",
+            "NodeJS"
+          ]
+        },
+        {
+          "skill": "JavaScript",
+          "postings": 5,
+          "pct": 1.5,
+          "variants_merged": [
+            "JavaScript"
+          ]
+        },
+        {
+          "skill": "microservices",
+          "postings": 5,
+          "pct": 1.5,
+          "variants_merged": [
+            "Microservices",
+            "microservices"
+          ]
+        }
+      ]
+    }
+  },
+  "run_notes": {
+    "resolved_request": {
+      "role": "Software Engineer",
+      "location": "United States",
+      "seniority": null,
+      "work_mode": null,
+      "currency": "USD",
+      "is_clear": true,
+      "questions": [],
+      "reasoning": "The role was clarified to Software Engineer and the location was clarified to nationwide in the United States, making the request specific enough to search."
+    },
+    "questions_and_answers": [
+      {
+        "question": "Which kind of engineer: software, civil, mechanical, or other?",
+        "answer": "Software Engineer"
+      },
+      {
+        "question": "Which city or area in Texas are you targeting, or do you mean nationwide in the US?",
+        "answer": "Nationwide in the United States"
+      }
+    ],
+    "searches": [
+      {
+        "query": "Software Engineer",
+        "where": "United States",
+        "country": "us",
+        "max_days_old": 30,
+        "returned": 100,
+        "total_matches": 61910,
+        "error": null
+      },
+      {
+        "query": "Software Developer",
+        "where": "United States",
+        "country": "us",
+        "max_days_old": 30,
+        "returned": 100,
+        "total_matches": 59088,
+        "error": null
+      },
+      {
+        "query": "Full Stack Engineer",
+        "where": "United States",
+        "country": "us",
+        "max_days_old": 30,
+        "returned": 100,
+        "total_matches": 5286,
+        "error": null
+      },
+      {
+        "query": "Backend Engineer",
+        "where": "United States",
+        "country": "us",
+        "max_days_old": 30,
+        "returned": 100,
+        "total_matches": 2684,
+        "error": null
+      }
+    ],
+    "retries_used": 0,
+    "postings_fetched_unique": 368,
+    "postings_relevant_analysed": 331,
+    "postings_with_skills_extracted": 331,
+    "assumptions": [
+      "All pay figures are annual amounts in USD.",
+      "The user edited the search plan before fetching.",
+      "Skill counts come from Adzuna's truncated posting descriptions (~500 characters), so they are lower bounds."
+    ],
+    "warnings": []
+  }
+}
