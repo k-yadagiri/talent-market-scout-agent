@@ -1,0 +1,43 @@
+# Graph (auto-generated from the compiled LangGraph)
+
+Dashed arrows are conditional edges.
+
+```mermaid
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	intake(intake)
+	clarify(clarify)
+	plan_search(plan_search)
+	review_plan(review_plan)
+	fetch_postings(fetch_postings)
+	broaden_search(broaden_search)
+	compute_stats(compute_stats)
+	extract_skills_batch(extract_skills_batch)
+	aggregate_skills(aggregate_skills)
+	write_brief(write_brief)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> intake;
+	aggregate_skills --> write_brief;
+	broaden_search --> fetch_postings;
+	clarify --> intake;
+	compute_stats -.-> extract_skills_batch;
+	compute_stats -.-> write_brief;
+	extract_skills_batch --> aggregate_skills;
+	fetch_postings -.-> broaden_search;
+	fetch_postings -.-> compute_stats;
+	intake -.-> clarify;
+	intake -.-> plan_search;
+	intake -.-> write_brief;
+	plan_search -.-> fetch_postings;
+	plan_search -.-> review_plan;
+	review_plan --> fetch_postings;
+	write_brief --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+```
