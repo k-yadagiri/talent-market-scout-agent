@@ -1,0 +1,274 @@
+{
+  "role": "Marine Biologist",
+  "location": "Nome, Alaska, USA",
+  "generated_at": "2026-12-13T21:23:06+00:00",
+  "summary": "Analysis of the Marine Biologist market in Nome, Alaska, USA is based on limited data with 3 relevant postings found after broadening retries. Market activity shows State of Alaska as the primary employer with median annual pay at USD 61,360.",
+  "insights": [
+    {
+      "category": "demand",
+      "statement": "A total of 3 relevant postings were analysed, with 1 postings (33.3%) posted in the last 14 days and a median posting age of 20.9 days.",
+      "confidence": "Low",
+      "supporting_postings": 3,
+      "out_of": 3,
+      "confidence_reason": "3 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_DEMAND"
+    },
+    {
+      "category": "employers",
+      "statement": "The top hiring employer is State of Alaska with 3 postings, and 1 distinct employers appear in total.",
+      "confidence": "Low",
+      "supporting_postings": 3,
+      "out_of": 3,
+      "confidence_reason": "3 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_EMPLOYERS"
+    },
+    {
+      "category": "pay_transparency",
+      "statement": "Pay is stated in 3 of 3 postings, representing 100.0% of the analysed postings.",
+      "confidence": "Low",
+      "supporting_postings": 3,
+      "out_of": 3,
+      "confidence_reason": "3 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_DISCLOSURE"
+    },
+    {
+      "category": "compensation",
+      "statement": "Median annual pay is USD 61,360; the middle 50% is USD 61,360 to USD 61,360; the range is USD 57,116 to USD 65,603 (based on 1 postings with usable stated pay).",
+      "confidence": "Low",
+      "supporting_postings": 1,
+      "out_of": 3,
+      "confidence_reason": "1 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_SALARY"
+    },
+    {
+      "category": "skills",
+      "statement": "Skill data could not be extracted from these postings.",
+      "confidence": "Low",
+      "supporting_postings": 0,
+      "out_of": 3,
+      "confidence_reason": "0 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_SKILLS"
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Wildlife Biologist",
+    "salary_band": null,
+    "salary_note": "Only 1 postings give usable stated pay, too few to recommend a band; check pay benchmarks before publishing.",
+    "lead_skills": [],
+    "rationale": "Given the limited data availability and single active employer, recruitment strategies should focus on highlighting the disclosed salary range and targeted role requirements."
+  },
+  "hiring_outlook": {
+    "rating": "Favourable",
+    "reason": "Demand is thinly spread with a single employer and evidence is limited due to the low volume of postings.",
+    "confidence": "Low"
+  },
+  "data_quality_notes": [
+    "Retry 1: only 0 relevant postings (< 30); widened the date window to 60 days, added related titles ['Wildlife Biologist', 'Environmental Scientist', 'Research Scientist'] and a 50 km radius.",
+    "Retry 2: still only 0 relevant postings; widened the location to 'Alaska'. Results may include postings outside the requested place.",
+    "Only 3 relevant postings were found (minimum wanted: 30) after 2 broadening retries; continuing with what was retrieved."
+  ],
+  "metrics": {
+    "demand": {
+      "postings_analysed": 3,
+      "api_total_matches_primary_query": 0,
+      "with_valid_date": 3,
+      "posted_last_7d": 0,
+      "posted_last_14d": 1,
+      "posted_last_30d": 3,
+      "pct_last_14d": 33.3,
+      "median_age_days": 20.9,
+      "postings_with_employer": 3,
+      "distinct_employers": 1,
+      "top_employers": [
+        [
+          "State of Alaska",
+          3
+        ]
+      ],
+      "top5_employer_share_pct": 100.0,
+      "top_titles": [
+        [
+          "wildlife biologist 4 (research coordinator pcn 112229)",
+          1
+        ],
+        [
+          "wildlife biologist 1/2 (pcn 112075)",
+          1
+        ],
+        [
+          "wildlife biologist 1/2 (pcn 112068)",
+          1
+        ]
+      ],
+      "top_locations": [
+        [
+          "Douglas, Juneau",
+          3
+        ]
+      ]
+    },
+    "salary": {
+      "currency": "USD",
+      "period": "annual",
+      "postings_total": 3,
+      "disclosed_by_employer": 3,
+      "disclosure_rate_pct": 100.0,
+      "estimated_by_adzuna_ignored": 0,
+      "unusable_unit_or_value": 2,
+      "outliers_excluded": 0,
+      "postings_used": 1,
+      "median": 61360,
+      "p25": 61360,
+      "p75": 61360,
+      "min": 57116,
+      "max": 65603
+    },
+    "skills": {
+      "postings_with_extraction": 3,
+      "distinct_skills": 0,
+      "top_skills": []
+    }
+  },
+  "run_notes": {
+    "resolved_request": {
+      "role": "Marine Biologist",
+      "location": "Nome, Alaska, USA",
+      "seniority": null,
+      "work_mode": null,
+      "currency": "USD",
+      "is_clear": true,
+      "questions": [],
+      "reasoning": "Both the role and the specific town in Alaska have been provided, making the request clear for searching."
+    },
+    "questions_and_answers": [
+      {
+        "question": "Which specific town or city in Alaska are you looking for?",
+        "answer": "Nome, Alaska, USA"
+      }
+    ],
+    "searches": [
+      {
+        "query": "Marine Biologist",
+        "where": "Nome, Alaska",
+        "country": "us",
+        "max_days_old": 30,
+        "returned": 0,
+        "total_matches": 0,
+        "error": null
+      },
+      {
+        "query": "Marine Scientist",
+        "where": "Nome, Alaska",
+        "country": "us",
+        "max_days_old": 30,
+        "returned": 0,
+        "total_matches": 0,
+        "error": null
+      },
+      {
+        "query": "Fisheries Biologist",
+        "where": "Nome, Alaska",
+        "country": "us",
+        "max_days_old": 30,
+        "returned": 0,
+        "total_matches": 0,
+        "error": null
+      },
+      {
+        "query": "Aquatic Ecologist",
+        "where": "Nome, Alaska",
+        "country": "us",
+        "max_days_old": 30,
+        "returned": 0,
+        "total_matches": 0,
+        "error": null
+      },
+      {
+        "query": "Marine Biologist",
+        "where": "Nome",
+        "country": "us",
+        "max_days_old": 60,
+        "returned": 0,
+        "total_matches": 0,
+        "error": null
+      },
+      {
+        "query": "Marine Scientist",
+        "where": "Nome",
+        "country": "us",
+        "max_days_old": 60,
+        "returned": 0,
+        "total_matches": 0,
+        "error": null
+      },
+      {
+        "query": "Fisheries Biologist",
+        "where": "Nome",
+        "country": "us",
+        "max_days_old": 60,
+        "returned": 0,
+        "total_matches": 0,
+        "error": null
+      },
+      {
+        "query": "Aquatic Ecologist",
+        "where": "Nome",
+        "country": "us",
+        "max_days_old": 60,
+        "returned": 0,
+        "total_matches": 0,
+        "error": null
+      },
+      {
+        "query": "Marine Biologist",
+        "where": "Alaska",
+        "country": "us",
+        "max_days_old": 90,
+        "returned": 1,
+        "total_matches": 1,
+        "error": null
+      },
+      {
+        "query": "Marine Scientist",
+        "where": "Alaska",
+        "country": "us",
+        "max_days_old": 90,
+        "returned": 0,
+        "total_matches": 0,
+        "error": null
+      },
+      {
+        "query": "Fisheries Biologist",
+        "where": "Alaska",
+        "country": "us",
+        "max_days_old": 90,
+        "returned": 10,
+        "total_matches": 10,
+        "error": null
+      },
+      {
+        "query": "Aquatic Ecologist",
+        "where": "Alaska",
+        "country": "us",
+        "max_days_old": 90,
+        "returned": 0,
+        "total_matches": 0,
+        "error": null
+      }
+    ],
+    "retries_used": 2,
+    "postings_fetched_unique": 11,
+    "postings_relevant_analysed": 3,
+    "postings_with_skills_extracted": 3,
+    "assumptions": [
+      "All pay figures are annual amounts in USD.",
+      "The user edited the search plan before fetching.",
+      "Skill counts come from Adzuna's truncated posting descriptions (~500 characters), so they are lower bounds."
+    ],
+    "warnings": [
+      "Retry 1: only 0 relevant postings (< 30); widened the date window to 60 days, added related titles ['Wildlife Biologist', 'Environmental Scientist', 'Research Scientist'] and a 50 km radius.",
+      "Retry 2: still only 0 relevant postings; widened the location to 'Alaska'. Results may include postings outside the requested place.",
+      "Only 3 relevant postings were found (minimum wanted: 30) after 2 broadening retries; continuing with what was retrieved."
+    ]
+  }
+}
