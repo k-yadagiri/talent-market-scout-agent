@@ -1,0 +1,404 @@
+{
+  "role": "Data Analyst",
+  "location": "Bengaluru",
+  "generated_at": "2026-12-13T22:17:45+00:00",
+  "summary": "The talent market for Data Analyst in Bengaluru shows active hiring with 62 relevant postings analysed, though pay disclosure is limited to 8.1% of postings. Demand is distributed across 55 distinct employers, with the top 5 accounting for 17.7% of postings with a named employer.",
+  "insights": [
+    {
+      "category": "demand",
+      "statement": "A total of 62 relevant postings were analysed, with 43 postings (69.4%) posted in the last 14 days and a median posting age of 9.8 days.",
+      "confidence": "High",
+      "supporting_postings": 62,
+      "out_of": 62,
+      "confidence_reason": "62 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_DEMAND"
+    },
+    {
+      "category": "employers",
+      "statement": "There are 55 distinct employers appearing in the market, with top hiring employers including Eurofins GSC IT DC (3), Smiths Detection (2), Target (2), Euromonitor (2), and JPMorganChase (2).",
+      "confidence": "High",
+      "supporting_postings": 62,
+      "out_of": 62,
+      "confidence_reason": "62 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_EMPLOYERS"
+    },
+    {
+      "category": "pay_transparency",
+      "statement": "Only 5 of 62 postings (8.1%) state pay, while a further 0 carry only an Adzuna estimate which is excluded.",
+      "confidence": "High",
+      "supporting_postings": 5,
+      "out_of": 62,
+      "confidence_reason": "62 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_DISCLOSURE"
+    },
+    {
+      "category": "compensation",
+      "statement": "The median annual pay is INR 1,450,000, with the middle 50% ranging from INR 1,100,000 to INR 1,950,000 and an overall range of INR 600,000 to INR 24,000,000.",
+      "confidence": "Low",
+      "supporting_postings": 5,
+      "out_of": 62,
+      "confidence_reason": "5 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_SALARY"
+    },
+    {
+      "category": "titles",
+      "statement": "The most common job title is data analyst with 24 occurrences, followed by clinical data analyst, data management analyst, and analyst, data management.",
+      "confidence": "High",
+      "supporting_postings": 62,
+      "out_of": 62,
+      "confidence_reason": "62 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_TITLES"
+    },
+    {
+      "category": "skills",
+      "statement": "SQL is the most requested skill, appearing in 6 of 62 postings (9.7%).",
+      "confidence": "Low",
+      "supporting_postings": 6,
+      "out_of": 62,
+      "confidence_reason": "6 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_SKILL_1"
+    },
+    {
+      "category": "skills",
+      "statement": "Python is requested in 3 of 62 postings (4.8%).",
+      "confidence": "Low",
+      "supporting_postings": 3,
+      "out_of": 62,
+      "confidence_reason": "3 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_SKILL_2"
+    },
+    {
+      "category": "skills",
+      "statement": "Power BI is requested in 2 of 62 postings (3.2%).",
+      "confidence": "Low",
+      "supporting_postings": 2,
+      "out_of": 62,
+      "confidence_reason": "2 postings behind it (High >= 30, Medium >= 10, else Low)",
+      "fact_id": "F_SKILL_3"
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Data Analyst",
+    "salary_band": {
+      "currency": "INR",
+      "period": "annual",
+      "low_p25": 1100000.0,
+      "median": 1450000.0,
+      "high_p75": 1950000.0,
+      "postings_used": 5
+    },
+    "salary_note": "Band = middle 50% of 5 postings with stated pay (8.1% of postings disclose pay).",
+    "lead_skills": [
+      "SQL",
+      "Python",
+      "Power BI",
+      "Apache Spark",
+      "Power Query"
+    ],
+    "rationale": "Given the modest demand spread across many employers and moderate levels of pay transparency, positioning the role with clear skill requirements will attract qualified talent in Bengaluru."
+  },
+  "hiring_outlook": {
+    "rating": "Favourable",
+    "reason": "Modest demand with many employers none dominating, alongside widely held skills and low pay disclosure, create a favourable hiring environment.",
+    "confidence": "High"
+  },
+  "data_quality_notes": [
+    "Only 8.1% of postings disclose pay; salary figures describe disclosing employers only."
+  ],
+  "metrics": {
+    "demand": {
+      "postings_analysed": 62,
+      "api_total_matches_primary_query": 197,
+      "with_valid_date": 62,
+      "posted_last_7d": 22,
+      "posted_last_14d": 43,
+      "posted_last_30d": 60,
+      "pct_last_14d": 69.4,
+      "median_age_days": 9.8,
+      "postings_with_employer": 62,
+      "distinct_employers": 55,
+      "top_employers": [
+        [
+          "Eurofins GSC IT DC",
+          3
+        ],
+        [
+          "Smiths Detection",
+          2
+        ],
+        [
+          "Target",
+          2
+        ],
+        [
+          "Euromonitor",
+          2
+        ],
+        [
+          "JPMorganChase",
+          2
+        ],
+        [
+          "BlackRock",
+          2
+        ],
+        [
+          "India\u2019s first online school",
+          1
+        ],
+        [
+          "ascendion",
+          1
+        ],
+        [
+          "Gururo",
+          1
+        ],
+        [
+          "IBM",
+          1
+        ]
+      ],
+      "top5_employer_share_pct": 17.7,
+      "top_titles": [
+        [
+          "data analyst",
+          24
+        ],
+        [
+          "clinical data analyst",
+          2
+        ],
+        [
+          "data management analyst",
+          2
+        ],
+        [
+          "analyst, data management",
+          2
+        ],
+        [
+          "analyst, data automation",
+          2
+        ]
+      ],
+      "top_locations": [
+        [
+          "Bangalore, Karnataka",
+          55
+        ],
+        [
+          "Richmond Town, Bangalore",
+          3
+        ],
+        [
+          "Indiranagar, Bangalore",
+          1
+        ],
+        [
+          "Ramakrishna Hegde Nagar, Bangalore",
+          1
+        ],
+        [
+          "Koramangala, Bangalore",
+          1
+        ]
+      ]
+    },
+    "salary": {
+      "currency": "INR",
+      "period": "annual",
+      "postings_total": 62,
+      "disclosed_by_employer": 5,
+      "disclosure_rate_pct": 8.1,
+      "estimated_by_adzuna_ignored": 0,
+      "unusable_unit_or_value": 0,
+      "outliers_excluded": 0,
+      "postings_used": 5,
+      "median": 1450000,
+      "p25": 1100000,
+      "p75": 1950000,
+      "min": 600000,
+      "max": 24000000
+    },
+    "skills": {
+      "postings_with_extraction": 62,
+      "distinct_skills": 21,
+      "top_skills": [
+        {
+          "skill": "SQL",
+          "postings": 6,
+          "pct": 9.7,
+          "variants_merged": [
+            "SQL"
+          ]
+        },
+        {
+          "skill": "Python",
+          "postings": 3,
+          "pct": 4.8,
+          "variants_merged": [
+            "Python"
+          ]
+        },
+        {
+          "skill": "Power BI",
+          "postings": 2,
+          "pct": 3.2,
+          "variants_merged": [
+            "Power BI"
+          ]
+        },
+        {
+          "skill": "Apache Spark",
+          "postings": 2,
+          "pct": 3.2,
+          "variants_merged": [
+            "PySpark"
+          ]
+        },
+        {
+          "skill": "Power Query",
+          "postings": 1,
+          "pct": 1.6,
+          "variants_merged": [
+            "Power Query"
+          ]
+        },
+        {
+          "skill": "DAX",
+          "postings": 1,
+          "pct": 1.6,
+          "variants_merged": [
+            "DAX"
+          ]
+        },
+        {
+          "skill": "UPI",
+          "postings": 1,
+          "pct": 1.6,
+          "variants_merged": [
+            "UPI"
+          ]
+        },
+        {
+          "skill": "PL/SQL",
+          "postings": 1,
+          "pct": 1.6,
+          "variants_merged": [
+            "PL/SQL"
+          ]
+        },
+        {
+          "skill": "SAS",
+          "postings": 1,
+          "pct": 1.6,
+          "variants_merged": [
+            "SAS"
+          ]
+        },
+        {
+          "skill": "Databricks",
+          "postings": 1,
+          "pct": 1.6,
+          "variants_merged": [
+            "Databricks"
+          ]
+        },
+        {
+          "skill": "SAP",
+          "postings": 1,
+          "pct": 1.6,
+          "variants_merged": [
+            "SAP"
+          ]
+        },
+        {
+          "skill": "Azure",
+          "postings": 1,
+          "pct": 1.6,
+          "variants_merged": [
+            "Azure"
+          ]
+        },
+        {
+          "skill": "ETL",
+          "postings": 1,
+          "pct": 1.6,
+          "variants_merged": [
+            "ETL"
+          ]
+        },
+        {
+          "skill": "Salesforce",
+          "postings": 1,
+          "pct": 1.6,
+          "variants_merged": [
+            "Salesforce"
+          ]
+        },
+        {
+          "skill": "Workday",
+          "postings": 1,
+          "pct": 1.6,
+          "variants_merged": [
+            "Workday"
+          ]
+        }
+      ]
+    }
+  },
+  "run_notes": {
+    "resolved_request": {
+      "role": "Data Analyst",
+      "location": "Bengaluru",
+      "seniority": null,
+      "work_mode": "on-site",
+      "currency": "INR",
+      "is_clear": true,
+      "questions": [],
+      "reasoning": "The role and location are specific and unambiguous enough to proceed with the job search."
+    },
+    "questions_and_answers": [],
+    "searches": [
+      {
+        "query": "Data Analyst",
+        "where": "Bengaluru",
+        "country": "in",
+        "max_days_old": 30,
+        "returned": 100,
+        "total_matches": 197,
+        "error": null
+      },
+      {
+        "query": "Business Data Analyst",
+        "where": "Bengaluru",
+        "country": "in",
+        "max_days_old": 30,
+        "returned": 54,
+        "total_matches": 54,
+        "error": null
+      },
+      {
+        "query": "Data Analytics Specialist",
+        "where": "Bengaluru",
+        "country": "in",
+        "max_days_old": 30,
+        "returned": 7,
+        "total_matches": 7,
+        "error": null
+      }
+    ],
+    "retries_used": 0,
+    "postings_fetched_unique": 133,
+    "postings_relevant_analysed": 62,
+    "postings_with_skills_extracted": 62,
+    "assumptions": [
+      "All pay figures are annual amounts in INR.",
+      "Work-mode preference 'on-site' is not applied: Adzuna has no reliable remote/on-site filter.",
+      "The user edited the search plan before fetching.",
+      "Skill counts come from Adzuna's truncated posting descriptions (~500 characters), so they are lower bounds."
+    ],
+    "warnings": []
+  }
+}
