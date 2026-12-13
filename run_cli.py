@@ -24,8 +24,11 @@ def check_credentials() -> list[str]:
     if not app_id or not app_key:
         missing.append("ADZUNA_APP_ID and ADZUNA_APP_KEY  (free key: https://developer.adzuna.com/)")
     provider = config.llm_provider()
-    key = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY"}.get(provider)
-    if key and not config.env(key):
+    if provider not in config.PROVIDER_KEY_VAR:
+        missing.append(f"LLM_PROVIDER must be one of {sorted(config.PROVIDER_KEY_VAR)} (got '{provider}')")
+        return missing
+    key = config.PROVIDER_KEY_VAR[provider]
+    if not config.env(key):
         missing.append(f"{key}  (needed for LLM_PROVIDER={provider})")
     return missing
 

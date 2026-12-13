@@ -6,5 +6,6 @@ requests>=2.31
 python-dotenv>=1.0
 streamlit>=1.40
 pytest>=8.0
-# Optional alternative provider:
-# langchain-openai
+# LLM providers: Anthropic (above) and Gemini are installed by default; OpenAI is optional
+langchain-google-genai>=3.0   # Google Gemini (LLM_PROVIDER=gemini)
+# langchain-openai            # OpenAI (LLM_PROVIDER=openai) - uncomment if you use it

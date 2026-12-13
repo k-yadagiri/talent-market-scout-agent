@@ -21,8 +21,14 @@ def adzuna_credentials() -> tuple[str, str]:
     return env("ADZUNA_APP_ID"), env("ADZUNA_APP_KEY")
 
 # --- LLM ---------------------------------------------------------------------
+PROVIDER_ALIASES = {"google": "gemini", "google_genai": "gemini", "google-genai": "gemini", "claude": "anthropic"}
+# provider -> the env var that must hold its API key
+PROVIDER_KEY_VAR = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY", "gemini": "GOOGLE_API_KEY"}
+
+
 def llm_provider() -> str:
-    return env("LLM_PROVIDER", "anthropic").lower()
+    p = env("LLM_PROVIDER", "anthropic").lower()
+    return PROVIDER_ALIASES.get(p, p)
 
 
 def llm_model() -> str:
