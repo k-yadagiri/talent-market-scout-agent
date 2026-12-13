@@ -1,8 +1,15 @@
 # Talent Market Scout Agent
 
-A **Human-in-the-Loop (HITL)** talent market research agent built using Python, LangGraph, LangChain, Pydantic and Streamlit.
+A **human-in-the-loop (HITL) AI agent** built with Python, LangGraph, and LangChain that transforms a hiring request into an evidence-backed talent market brief.
 
-The agent converts a hiring request into an evidence-backed **Talent Market Brief** using real job postings from the Adzuna API. It analyses job demand, employer distribution, salary information, required skills and hiring outlook.
+It analyses real job postings from the Adzuna API to estimate:
+
+- Job demand and posting volume
+- Salary ranges, median salary, and pay disclosure
+- Most frequently requested skills
+- Employer distribution
+- Posting recency
+- Hiring outlook and confidence levels
 
 ## Live Demo
 
@@ -10,241 +17,174 @@ The agent converts a hiring request into an evidence-backed **Talent Market Brie
 
 https://talent-market-scout-yadagiri.streamlit.app/
 
-The application supports request clarification, search-plan approval, automatic search broadening, market analysis and downloadable JSON and Markdown reports.
+The application supports clarification questions, search-plan approval, live job retrieval, retry/broadening, market analysis, and downloadable JSON and Markdown reports.
 
-## Project Overview
+---
 
-A typical workflow:
+## How It Works
+
+A user submits a hiring request, such as:
+
+`Engineer, Texas`
+
+The agent identifies ambiguity and asks clarification questions before continuing.
 
 ```text
-User hiring request
-        |
-        v
-   Intake Node
-        |
-        v
- Is request clear?
-    /       \
-  No         Yes
-  |           |
-Clarify    Plan Search
-  |           |
-  v           v
-Resume     Human Review
-  |           |
-  v           v
-Intake     Fetch Job Postings
-                |
-                v
-        Enough Postings?
-           /       \
-         No         Yes
-         |           |
-    Broaden Search   |
-     (Max 2 retries) |
-         |           |
-         +-----------+
-                |
-                v
-         Compute Statistics
-                |
-                v
-        Extract Skills in Batches
-                |
-                v
-        Aggregate Skill Results
-                |
-                v
-          Generate Reports
-                |
-                v
-       brief.json + brief.md
+User submits hiring request
+          |
+          v
+     Intake Node
+          |
+          v
+   Request sufficiently clear?
+       /          \
+     No            Yes
+     |              |
+     v              v
+  Clarify       Plan Search
+     |              |
+     v              v
+ Human answers   Review Search Plan
+     |              |
+     v              v
+ Resume graph    Fetch Job Postings
+                    |
+                    v
+              Enough postings?
+                /       \
+              No         Yes
+              |           |
+              v           v
+        Broaden Search  Compute Statistics
+              |           |
+              v           v
+          Retry Search  Extract Skills
+              |           |
+              +-----------+
+                    |
+                    v
+              Aggregate Skills
+                    |
+                    v
+               Write Brief
+                    |
+                    v
+           brief.json + brief.md
 ```
 
-## Architecture
+The graph is implemented as a LangGraph `StateGraph`. An auto-generated compiled graph diagram is available in [`docs/graph.md`](docs/graph.md).
 
-The application uses LangGraph `StateGraph` with a single typed state defined in `agent/state.py`.
+**Key design principle:** The LLM handles language understanding and reasoning, while Python performs numerical calculations and deterministic bookkeeping.
 
-```mermaid
-flowchart TD
-    START([START]) --> INTAKE["intake: LLM checks request clarity"]
-    INTAKE -->|Not clear| CLARIFY["clarify: interrupt and ask human"]
-    CLARIFY --> INTAKE
-    INTAKE -->|Clear| PLAN["plan_search: generate search plan"]
-    INTAKE -->|Missing role or location| BRIEF["write_brief: insufficient input"]
-    PLAN -->|Review requested| REVIEW["review_plan: human approval"]
-    PLAN -->|No review needed| FETCH["fetch_postings: call search_jobs tool"]
-    REVIEW --> FETCH
-    FETCH -->|Too few postings and retries remain| BROADEN["broaden_search: increment retry count"]
-    BROADEN --> FETCH
-    FETCH -->|Enough postings or retries exhausted| STATS["compute_stats: demand and salary"]
-    STATS -->|Postings available| SKILLS["extract_skills_batch: parallel LLM analysis"]
-    STATS -->|No postings| BRIEF
-    SKILLS --> AGGREGATE["aggregate_skills: merge variants and count once per posting"]
-    AGGREGATE --> BRIEF
-    BRIEF --> END([END])
-```
-
-An auto-generated diagram of the compiled graph is available in `docs/graph.md`.
-
-### Key Design Decision
-
-**The LLM understands and generates language; Python performs calculations and bookkeeping.**
+## Architecture and Design Decisions
 
 | Responsibility | Implementation | Reason |
 |---|---|---|
-| Request clarity and clarification questions | LLM (`intake`) | Understands natural language |
-| Search-plan generation | LLM (`plan_search`) | Interprets hiring requirements |
-| Job search tool selection | LLM + LangChain tool calling | Selects search arguments |
-| Posting counts and recency | Python (`services/demand.py`) | Deterministic calculations |
-| Salary statistics | Python (`services/salary.py`) | Accurate numerical calculations |
-| Skill extraction | LLM, batched and parallel | Understands job descriptions |
-| Skill merging and counting | Python (`services/skills.py`) | Consistent skill aggregation |
-| Confidence calculation | Python (`services/report.py`) | Evidence-based reporting |
-| Summary and hiring outlook | LLM, with validation | Natural-language interpretation |
+| Understand hiring request | LLM | Interpret natural language |
+| Identify missing information | LLM | Ask relevant clarification questions |
+| Create search plan | LLM | Select appropriate search terms and parameters |
+| Retrieve job postings | Adzuna API through LangChain tool | Use real job-market data |
+| Calculate demand and recency | Python | Accurate and reproducible calculations |
+| Calculate salary statistics | Python | Reliable numerical analysis |
+| Extract skills | LLM | Understand skills in job descriptions |
+| Merge skill aliases | Python | Avoid duplicate skill counting |
+| Calculate confidence | Python | Deterministic and explainable |
+| Generate final report | LLM + Python | Combine insights with verified statistics |
 
-### Grounding Guard
+### State Management
 
-Python calculates the underlying market facts before the LLM generates the final narrative.
+The agent uses a single typed `TypedDict` state defined in `agent/state.py`.
 
-The LLM can rephrase the facts, but it cannot introduce unsupported numerical claims. Unsupported figures are replaced with the corresponding Python-generated facts.
+It tracks:
 
-Confidence levels, posting counts and salary calculations are controlled by Python rather than generated freely by the LLM.
+- User input and resolved hiring requirements
+- Clarification questions and answer history
+- Search plan and search history
+- Raw and relevant job postings
+- Retry count and warnings
+- Demand, salary, and skill statistics
+- Final structured brief and Markdown report
 
-## State Management
+Parallel batch results use LangGraph reducers to safely aggregate analysis outputs.
 
-The application uses one typed `TypedDict` state in `agent/state.py`.
+### Human-in-the-Loop (HITL)
 
-Important state fields include:
+The application supports two human review points.
 
-- `role`, `location`, `seniority`, `work_mode`, `currency` and `details`
-- `resolved`, `request_is_clear` and `pending_questions`
-- `clarification_round` and `qa_history`
-- `plan` and `search_log`
-- `raw_postings` and `postings`
-- `retry_count`
-- `demand_stats`, `salary_stats` and `skill_stats`
-- `assumptions`, `warnings` and `brief`
+**1. Clarification**
 
-Fields annotated with `operator.add` act as reducers, allowing parallel batch nodes to append results instead of overwriting shared state.
+The clarification node uses LangGraph's `interrupt()` function.
 
-## Human-in-the-Loop Workflow
+When important information is missing, the graph pauses and asks the user questions. After the user responds, the graph resumes using `Command(resume=...)` with the same thread ID.
 
-The project implements human intervention using LangGraph's `interrupt()` and `Command(resume=...)`.
+The agent then reinterprets the request and continues.
 
-### Clarification
+**2. Search-plan approval**
 
-1. The user submits a hiring request.
-2. The intake node checks whether the role and location are sufficiently clear.
-3. If clarification is required, the graph calls `interrupt()`.
-4. The application displays questions to the user.
-5. The user provides answers.
-6. The graph resumes using `Command(resume=...)` and the same thread ID.
-7. The request is interpreted again before search planning.
+Users can optionally review and approve or edit the proposed search plan before the application makes API requests.
 
-The clarification loop is limited to two rounds.
+A `MemorySaver` checkpointer maintains paused graph state during the session.
 
-### Search Plan Approval
+### Tool Calling
 
-The user can optionally enable search-plan review in the Streamlit application.
+The Adzuna job-search function is implemented as a LangChain `@tool` in `tools/adzuna.py`.
 
-The graph pauses before making job API requests, allowing the user to approve or edit the proposed search plan.
+The tool is bound to the LLM using `llm.bind_tools()`.
 
-### Checkpointing
-
-The application uses LangGraph's `MemorySaver` checkpointer.
-
-The same thread ID is used when resuming an interrupted workflow. This preserves state during the active application session.
-
-## Tool Calling
-
-The Adzuna integration is implemented in `tools/adzuna.py`.
-
-The `search_jobs` function is exposed as a LangChain `@tool` and bound to the LLM using:
-
-```python
-llm.bind_tools([search_jobs])
-```
-
-The model can select search arguments such as:
+The model selects search arguments such as:
 
 - Job title
 - Location
-- Country
-- Posting age
-- Search pages
+- Search period
+- Number of pages
 
-The tool uses `response_format="content_and_artifact"` so that the model receives a concise summary while the full posting data is passed separately as an artifact.
+The tool returns a short summary to the LLM while keeping the full posting data separate as an artifact.
 
-Additional controls include:
+This reduces unnecessary context usage when processing large job-search results.
 
-- Country validation against the search plan.
-- Maximum tool-call limits.
-- Duplicate removal.
-- Fallback search when the model does not invoke the tool.
-- API error handling and retry logic.
+### Search Broadening and Retry
 
-## Search Broadening and Retry Mechanism
+The agent checks whether enough relevant postings have been retrieved.
 
-When fewer than the configured minimum number of relevant postings are found, the agent automatically broadens the search.
+If the number is below the configured minimum, it can broaden the search up to two times.
 
-The maximum number of broadening retries is two.
+The retry strategy can:
 
-| Stage | Search behaviour |
+1. Expand the posting date window.
+2. Include related job titles.
+3. Expand the geographical search area.
+
+If the minimum posting threshold is still not reached, the agent continues with the available data and clearly reports the limitation.
+
+### Batch Processing
+
+For more than 200 postings, the agent splits the data into smaller batches.
+
+Skill extraction runs in parallel using LangGraph's `Send` mechanism.
+
+The results are merged and aggregated after batch processing.
+
+### Market Analysis
+
+The final report contains:
+
+| Metric | Description |
 |---|---|
-| Initial search | Search the requested role and location |
-| Retry 1 | Expand the date window, include related titles and widen the search radius |
-| Retry 2 | Broaden the location to increase result coverage |
-| Final stage | Continue with available results and clearly report limitations |
+| Job demand | Number of relevant job postings |
+| Posting recency | Number and percentage of recent postings |
+| Employer distribution | Employers with the most openings |
+| Salary range | Employer-disclosed compensation |
+| Median salary | Median of usable disclosed salary records |
+| Middle 50% | 25th to 75th percentile salary range |
+| Pay disclosure | Percentage of postings with usable disclosed pay |
+| Top skills | Frequently requested skills across postings |
+| Hiring outlook | Favourable, Competitive, Hard to fill, or Insufficient data |
 
-The agent does not hide insufficient data. It reports the actual number of postings found and adjusts confidence accordingly.
+Only employer-disclosed salary information is used. Predicted salary estimates are excluded.
 
-## Market Analysis
+### Confidence Levels
 
-The agent generates insights across several dimensions.
-
-### 1. Job Demand
-
-- Total relevant postings analysed
-- Posting recency
-- Median posting age
-- Distinct employers
-- Top hiring employers
-- Employer concentration
-
-### 2. Compensation
-
-- Employer-disclosed salary
-- Salary disclosure rate
-- Median annual salary
-- Middle 50% salary range
-- Minimum and maximum salary
-- Exclusion of estimated or unusable salary values
-
-### 3. Skills
-
-- Frequently requested skills
-- Skill aliases and variants
-- Skill frequency by posting
-- Top skills for the requested role
-
-Each skill is counted at most once per posting after normalization.
-
-### 4. Hiring Outlook
-
-The agent provides one of the following hiring outlooks:
-
-- Favourable
-- Competitive
-- Hard to fill
-
-An additional `Insufficient data` outcome is used when there are no usable postings.
-
-The outlook considers demand, recency, employer distribution and available skill evidence. It is a demand-side assessment, not a direct measurement of candidate supply.
-
-## Confidence Tags
-
-Confidence is based on the number of postings supporting each individual claim.
+Confidence is based on the number of postings supporting an insight.
 
 | Confidence | Supporting postings |
 |---|---:|
@@ -252,227 +192,30 @@ Confidence is based on the number of postings supporting each individual claim.
 | Medium | 10–29 |
 | Low | Fewer than 10 |
 
-Confidence may be capped at Medium when the search has been broadened, insufficient postings are available, or skill extraction coverage is below the configured threshold.
+Confidence can be capped when the search is broadened, insufficient postings are found, or skill extraction coverage is low.
 
-Every insight includes its supporting posting count and confidence reason.
+The report includes supporting posting counts and relevant warnings.
 
-## Edge Cases and Failure Handling
-
-| Situation | Behaviour |
-|---|---|
-| More than 200 postings | Split into batches and analyse in parallel |
-| Insufficient postings | Broaden the search up to two times |
-| Zero postings | Generate an insufficient-data report |
-| Ambiguous request | Ask clarification questions |
-| Missing role or location | Do not perform an unsupported search |
-| Missing salary | Exclude unavailable salary values |
-| Adzuna estimated salary | Exclude predicted salary values |
-| Mixed salary units | Normalize supported salary units to annual amounts |
-| Duplicate postings | Remove duplicates using posting IDs and normalized fields |
-| API errors | Retry with backoff and record failures |
-| Malformed LLM output | Retry structured output generation and use deterministic fallbacks |
+---
 
 ## Technology Stack
 
-| Technology | Purpose |
+| Category | Technologies |
 |---|---|
-| Python | Core application and business logic |
-| LangGraph | Agent workflow and state management |
-| LangChain | LLM integration and tool calling |
-| Pydantic | Structured output validation |
-| Gemini | LLM provider used in the deployed application |
-| Adzuna API | Real job-posting data |
-| Streamlit | Interactive web interface |
-| Pandas / Python | Data processing and calculations |
-| Pytest | Automated testing |
+| Programming language | Python |
+| Agent framework | LangGraph |
+| LLM orchestration | LangChain |
+| LLM providers | Google Gemini, Anthropic Claude, OpenAI |
+| Job data source | Adzuna Jobs API |
+| Structured output | Pydantic |
+| Web application | Streamlit |
+| Data processing | Python |
+| State management | LangGraph MemorySaver |
+| Testing | Pytest |
+| Deployment | Streamlit Community Cloud |
+| Version control | Git and GitHub |
 
-## Setup Instructions
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/k-yadagiri/talent-market-scout-agent.git
-
-cd talent-market-scout-agent
-```
-
-### 2. Create a virtual environment
-
-```bash
-python -m venv .venv
-```
-
-Activate it on Windows:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-Activate it on macOS/Linux:
-
-```bash
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Configure API keys
-
-Create a `.env` file using `.env.example` as a template.
-
-You need Adzuna credentials and an API key for one supported LLM provider.
-
-| Environment variable | Provider |
-|---|---|
-| `ADZUNA_APP_ID` | Adzuna |
-| `ADZUNA_APP_KEY` | Adzuna |
-| `GOOGLE_API_KEY` | Gemini |
-| `ANTHROPIC_API_KEY` | Anthropic |
-| `OPENAI_API_KEY` | OpenAI |
-
-### Example Gemini configuration
-
-```env
-ADZUNA_APP_ID=your_adzuna_app_id
-ADZUNA_APP_KEY=your_adzuna_app_key
-
-LLM_PROVIDER=gemini
-GOOGLE_API_KEY=your_google_api_key
-```
-
-Only configure the LLM provider you intend to use.
-
-API keys must never be committed to GitHub.
-
-### Supported LLM Providers
-
-| Provider | Configuration | Default model |
-|---|---|---|
-| Google Gemini | `LLM_PROVIDER=gemini` | `gemini-2.5-flash` |
-| Anthropic | `LLM_PROVIDER=anthropic` | Configured in `agent/llm.py` |
-| OpenAI | `LLM_PROVIDER=openai` | `gpt-4o` |
-
-Provider implementations are maintained in `agent/llm.py`. The required provider package must be installed for the selected provider.
-
-## Run the Application
-
-### Streamlit Web Application
-
-```bash
-streamlit run app.py
-```
-
-### CLI – Clear Request
-
-```bash
-python run_cli.py --role "Data Analyst" --location Bengaluru --out samples/clear_request
-```
-
-### CLI – Ambiguous Request
-
-```bash
-python run_cli.py --role Engineer --location Texas --out samples/ambiguous_request
-```
-
-This request may pause to ask clarification questions before continuing.
-
-### Generate Sample Reports
-
-```bash
-python -m scripts.generate_samples
-```
-
-This command runs the sample-generation workflow using configured live API credentials.
-
-### Run Automated Tests
-
-```bash
-python -m pytest -q
-```
-
-## Live Test Scenarios
-
-The deployed Streamlit application has been manually tested using live Adzuna job-posting data and the configured Gemini provider.
-
-Three scenarios were completed successfully.
-
-### Sample Run 1 – Clear Request
-
-**Request:** Data Analyst, Bengaluru, India.
-
-The request was clear, so the agent proceeded to search planning without clarification.
-
-| Metric | Result |
-|---|---:|
-| Unique postings fetched | 133 |
-| Relevant postings analysed | 62 |
-| Distinct employers | 55 |
-| Postings from last 14 days | 69.4% |
-| Median annual salary | INR 14,50,000 |
-| Middle 50% salary range | INR 11,00,000–19,50,000 |
-| Hiring outlook | Favourable |
-| Confidence | High |
-| Retry rounds | 0 |
-
-**Sample files:** `samples/clear_request/`
-
-### Sample Run 2 – Ambiguous Request
-
-**Initial request:** Engineer, Texas, USA.
-
-The agent asked the user to clarify the engineering discipline and geographical scope.
-
-**Clarification answers:**
-- Software Engineer
-- Nationwide in the United States
-
-The graph resumed after clarification and search-plan approval.
-
-| Metric | Result |
-|---|---:|
-| Unique postings fetched | 368 |
-| Relevant postings analysed | 331 |
-| Distinct employers | 95 |
-| Postings from last 14 days | 75.5% |
-| Median annual salary | USD 150,000 |
-| Middle 50% salary range | USD 92,500–188,000 |
-| Hiring outlook | Competitive |
-| Confidence | High |
-| Retry rounds | 0 |
-
-**Sample files:** `samples/ambiguous_request/`
-
-### Sample Run 3 – Insufficient Data and Retry Scenario
-
-**Initial request:** Marine Biologist, Nome, Alaska, USA.
-
-The initial search returned insufficient relevant postings. The agent clarified the location and automatically broadened the search through two retry rounds.
-
-| Metric | Result |
-|---|---:|
-| Unique postings fetched | 11 |
-| Relevant postings analysed | 3 |
-| Retry rounds | 2 |
-| Median annual salary | USD 61,360 |
-| Usable salary records | 1 |
-| Hiring outlook | Favourable |
-| Confidence | Low |
-
-The final report clearly identified the low posting volume and limitations of the broadened location.
-
-**Sample files:** `samples/retry_scenario/`
-
-### Sample Output Formats
-
-Each scenario contains:
-
-- `brief.md` – Human-readable talent market report.
-- `brief.json` – Structured report with metrics, insights and run notes.
-- `README.md` – Scenario description and observed behaviour.
+---
 
 ## Project Structure
 
@@ -509,18 +252,18 @@ talent-market-scout-agent/
 ├── samples/
 │   ├── clear_request/
 │   │   ├── README.md
-│   │   ├── brief.md
-│   │   └── brief.json
+│   │   ├── brief.json
+│   │   └── brief.md
 │   │
 │   ├── ambiguous_request/
 │   │   ├── README.md
-│   │   ├── brief.md
-│   │   └── brief.json
+│   │   ├── brief.json
+│   │   └── brief.md
 │   │
 │   └── retry_scenario/
 │       ├── README.md
-│       ├── brief.md
-│       └── brief.json
+│       ├── brief.json
+│       └── brief.md
 │
 ├── scripts/
 │   └── generate_samples.py
@@ -533,82 +276,309 @@ talent-market-scout-agent/
     └── graph.md
 ```
 
+---
+
+## Setup and Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/k-yadagiri/talent-market-scout-agent.git
+
+cd talent-market-scout-agent
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+On macOS/Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure environment variables
+
+Create a `.env` file using `.env.example` as a reference.
+
+The application requires:
+
+- Adzuna API credentials
+- An API key for one supported LLM provider
+
+Example configuration using Gemini:
+
+```env
+ADZUNA_APP_ID=your_adzuna_app_id
+ADZUNA_APP_KEY=your_adzuna_app_key
+
+LLM_PROVIDER=gemini
+GOOGLE_API_KEY=your_google_api_key
+```
+
+### API Key Sources
+
+| Environment variable | Provider |
+|---|---|
+| `ADZUNA_APP_ID` | Adzuna |
+| `ADZUNA_APP_KEY` | Adzuna |
+| `GOOGLE_API_KEY` | Google AI Studio |
+| `ANTHROPIC_API_KEY` | Anthropic |
+| `OPENAI_API_KEY` | OpenAI |
+
+Get your credentials:
+
+- Adzuna: https://developer.adzuna.com/signup
+- Google AI Studio: https://aistudio.google.com/apikey
+- Anthropic: https://console.anthropic.com/
+- OpenAI: https://platform.openai.com/api-keys
+
+**Important:** Use only one LLM provider for a run. Never commit your `.env` file or expose API keys in GitHub.
+
+### Choosing an LLM Provider
+
+The provider is configured through `LLM_PROVIDER`.
+
+| Provider | Configuration |
+|---|---|
+| Gemini | `LLM_PROVIDER=gemini` |
+| Anthropic | `LLM_PROVIDER=anthropic` |
+| OpenAI | `LLM_PROVIDER=openai` |
+
+The Gemini configuration uses `gemini-2.5-flash` by default.
+
+The configured model can be overridden using `LLM_MODEL`.
+
+---
+
+## Running the Application
+
+### Streamlit web application
+
+```bash
+streamlit run app.py
+```
+
+### CLI: Clear request
+
+```bash
+python run_cli.py --role "Data Analyst" --location Bangalore --out samples/clear_request
+```
+
+### CLI: Ambiguous request
+
+```bash
+python run_cli.py --role Engineer --location Texas --out samples/ambiguous_request
+```
+
+This scenario requires clarification before the graph continues.
+
+### Run automated tests
+
+```bash
+python -m pytest -q
+```
+
+The tests are intended to run offline using mocked external services.
+
+---
+
+## Live Test Scenarios
+
+The deployed Streamlit application was manually tested using three different scenarios.
+
+### Test 1: Clear Request — Data Analyst, Bengaluru
+
+**Objective:** Test a straightforward hiring request without clarification or search broadening.
+
+| Metric | Result |
+|---|---:|
+| Unique postings fetched | 133 |
+| Relevant postings analysed | 62 |
+| Distinct employers | 55 |
+| Postings from the last 14 days | 43 (69.4%) |
+| Usable salary records | 5 |
+| Median annual salary | INR 1,450,000 |
+| Middle 50% salary | INR 1,100,000–1,950,000 |
+| Hiring outlook | Favourable |
+| Confidence | High |
+| Retry rounds | 0 |
+
+**Observation:** The agent completed the request without clarification or retries and generated both JSON and Markdown reports.
+
+Salary statistics have low underlying sample size despite the overall hiring outlook confidence being High.
+
+Sample outputs:
+
+- [`brief.json`](samples/clear_request/brief.json)
+- [`brief.md`](samples/clear_request/brief.md)
+
+### Test 2: Ambiguous Request — Engineer, Texas
+
+**Objective:** Verify that the agent identifies ambiguity and asks for clarification before searching.
+
+**Initial request:** Engineer, Texas
+
+The agent asked:
+
+1. Which kind of engineer: software, civil, mechanical, or other?
+2. Which city or area in Texas, or nationwide in the United States?
+
+**User clarification:**
+
+- Role: Software Engineer
+- Location: Nationwide in the United States
+
+| Metric | Result |
+|---|---:|
+| Unique postings fetched | 368 |
+| Relevant postings analysed | 331 |
+| Distinct employers | 95 |
+| Postings from the last 14 days | 250 (75.5%) |
+| Usable salary records | 65 |
+| Median annual salary | USD 150,000 |
+| Middle 50% salary | USD 92,500–188,000 |
+| Hiring outlook | Competitive |
+| Confidence | High |
+| Retry rounds | 0 |
+
+**Observation:** The graph paused for clarification, resumed after the user's answers, and completed the market analysis successfully.
+
+Sample outputs:
+
+- [`brief.json`](samples/ambiguous_request/brief.json)
+- [`brief.md`](samples/ambiguous_request/brief.md)
+
+### Test 3: Retry Scenario — Marine Biologist, Nome, Alaska
+
+**Objective:** Verify that the agent broadens its search when the requested location and role produce insufficient postings.
+
+**Initial request:**
+
+- Role: Marine Biologist
+- Location: Nome, Alaska, USA
+
+The agent requested clarification of the specific location. After the user confirmed Nome, the search proceeded.
+
+The initial search returned no relevant postings. The agent then used two broadening rounds:
+
+1. Expanded the date window and added related job titles.
+2. Broadened the location to Alaska.
+
+| Metric | Result |
+|---|---:|
+| Unique postings fetched | 11 |
+| Relevant postings analysed | 3 |
+| Employers | 1 |
+| Retry rounds | 2 |
+| Usable salary records | 1 |
+| Median annual salary | USD 61,360 |
+| Hiring outlook | Favourable |
+| Confidence | Low |
+
+**Observation:** The agent completed the workflow after two retries and explicitly warned that only three relevant postings were available. The salary figure is based on one usable salary record and should not be treated as a reliable market estimate.
+
+Sample outputs:
+
+- [`brief.json`](samples/retry_scenario/brief.json)
+- [`brief.md`](samples/retry_scenario/brief.md)
+
+---
+
 ## Testing and Verification
 
-### Automated Testing
+The original implementation workflow reported **69 automated tests passing**.
 
-The project was reported by its original implementation workflow to have **69 automated tests** covering areas such as:
+These tests were reported using mocked Adzuna responses and a scripted/fake LLM. They cover areas such as:
 
-- LangGraph workflow and routing
-- HITL pause and resume behaviour
-- Thread-based state handling
+- LangGraph state and routing
+- HITL pause and resume
+- Clarification handling
 - Search broadening and retry limits
-- Posting batching and merging
-- Salary calculations and normalization
-- Skill aggregation
-- Adzuna tool error handling
-- Structured output and fallback behaviour
-- Streamlit application flow
+- Parallel batch processing
+- Salary calculations
+- Skill extraction and aggregation
+- Adzuna error handling
+- Report generation
+- Streamlit interaction flows
 
-The reported automated tests use mocked Adzuna HTTP responses and a scripted LLM. They do not establish live API correctness.
+The 69-test result was reported by the implementation workflow; it has not been independently rerun by me as part of the live deployment verification.
 
-**Note:** The 69-test result was reported during project generation; it has not been independently rerun and verified by the project author.
+### Live Integration Verification
 
-### Live Integration Testing
+Three manual scenarios were completed through the deployed Streamlit application:
 
-Three live scenarios were manually executed through the deployed Streamlit application.
+1. Clear hiring request — Data Analyst, Bengaluru.
+2. Ambiguous hiring request — Engineer, Texas.
+3. Insufficient-data retry scenario — Marine Biologist, Nome, Alaska.
 
-The resulting Markdown and JSON reports are available in the `samples/` directory.
+These runs used live Adzuna job-search data and the configured Gemini provider.
 
-These runs demonstrate actual API integration and application workflow behaviour, but do not guarantee that future searches will return the same results.
+The resulting JSON and Markdown reports are included in the repository under `samples/`.
+
+**Important distinction:** Automated mocked tests and live integration runs verify different things. The three live runs demonstrate that the deployed workflow completed these scenarios; they do not prove that every possible request or edge case works correctly.
+
+---
 
 ## Limitations
 
-- **Truncated job descriptions:** Skill extraction uses descriptions returned by Adzuna, which may be limited to approximately 500 characters. Skill counts are therefore lower bounds.
-- **Hiring outlook:** The outlook is a demand-side proxy. Candidate supply is not measured.
-- **Salary disclosure:** Many postings do not disclose employer-stated salary information. Salary statistics may be based on a small subset.
-- **Adzuna coverage:** Job-posting coverage varies by country, role and location.
-- **Search relevance:** Keyword-based search and title filtering may exclude some relevant postings.
-- **Currency:** Salary values remain in the selected local currency. Automatic foreign-exchange conversion is not implemented.
-- **Work mode:** Remote, hybrid and on-site preferences are recorded, but Adzuna does not provide a reliable filter for all searches.
-- **Posting sample:** Analysed postings are limited by the pages fetched and API availability; they do not represent the entire labour market.
-- **In-memory checkpointing:** `MemorySaver` does not persist interrupted workflows across server restarts.
-- **Production persistence:** A persistent SQLite or PostgreSQL checkpointer would be preferable for production deployment.
+- Adzuna job descriptions may be truncated, which can affect skill extraction.
+- Salary information is often missing or estimated; only usable employer-disclosed pay is considered.
+- Hiring outlook is a demand-side estimate, not a direct measurement of candidate availability.
+- Search results are limited by API coverage, keyword matching, and configured page limits.
+- Remote, hybrid, and on-site preferences are recorded but cannot always be reliably enforced through the Adzuna API.
+- Broadening the search can introduce postings outside the originally requested location.
+- `MemorySaver` stores state in memory, so paused runs may be lost if the application restarts.
+- Salary estimates based on very few records should be interpreted cautiously.
 
 ## Future Improvements
 
-- Add persistent checkpointing with SQLite or PostgreSQL.
-- Integrate additional job-posting data sources.
-- Improve job-title relevance and search filtering.
-- Add evaluation metrics for skill extraction and hiring-outlook accuracy.
-- Improve salary-unit normalization and compensation analysis.
-- Add currency conversion where required.
-- Implement more comprehensive agent evaluation and monitoring.
-
-## Security
-
-- API keys are stored in local `.env` files or Streamlit Cloud Secrets.
-- `.env` is excluded through `.gitignore`.
-- `.env.example` contains placeholders only.
-- Assessment PDFs and confidential files must not be committed.
-- Never expose API credentials in source code, screenshots or public repositories.
+- Add persistent checkpointing using SQLite or PostgreSQL.
+- Improve job-description retrieval and skill extraction.
+- Introduce additional job data providers.
+- Improve geographical relevance and location filtering.
+- Add more comprehensive evaluation metrics for retrieval and skill extraction.
+- Add candidate-supply data to improve hiring-outlook estimation.
+- Expand automated live integration testing.
 
 ## Documentation
 
 Additional project documentation:
 
-- `docs/WRITEUP.md` – Architecture, HITL design, failure modes and future improvements.
-- `docs/DEMO_SCRIPT.md` – Demonstration walkthrough.
-- `docs/graph.md` – Compiled LangGraph workflow diagram.
+- [Architecture and technical write-up](docs/WRITEUP.md)
+- [Demo walkthrough script](docs/DEMO_SCRIPT.md)
+- [Compiled LangGraph diagram](docs/graph.md)
+
+## Security
+
+- API credentials are stored in environment variables or Streamlit Secrets.
+- `.env` is excluded through `.gitignore`.
+- `.env.example` contains placeholder values only.
+- Assessment documents and confidential files should not be committed to the public repository.
 
 ## Author
 
 **Yadagiri Kuruva**
 
+B.Tech — Computer Science and Engineering (AI & Data Science)
+
 GitHub: https://github.com/k-yadagiri
 
-LinkedIn: https://www.linkedin.com/in/k-yadagiri/
+Project Repository: https://github.com/k-yadagiri/talent-market-scout-agent
 
----
-
-**Talent Market Scout Agent** – A practical demonstration of Human-in-the-Loop workflows, agentic search, real-world API integration and evidence-backed talent market analysis.
+Live Application: https://talent-market-scout-yadagiri.streamlit.app/
