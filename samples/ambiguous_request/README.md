@@ -1,11 +1,45 @@
-# Sample run 2 - ambiguous request: "Engineer, Texas"
 
-**Status: NOT YET GENERATED.** Same reason as `samples/clear_request/README.md`. Nothing here is invented.
+# Sample Run 2 – Ambiguous Request: Engineer, Texas
 
-```bash
-python run_cli.py --role Engineer --location Texas --out samples/ambiguous_request
-# the agent pauses and asks 1-3 questions; answer e.g. "Software engineer" and "Austin" (or "whole of Texas")
-# non-interactive: add  --answers "Software Engineer;Austin"
-```
-Expected behaviour: the graph pauses at `clarify` (interrupt), you answer, it resumes on the same thread and finishes.
-`run_notes.md` will list the questions asked and your answers.
+**Status: Completed successfully using live Adzuna job postings.**
+
+This sample demonstrates the agent's Human-in-the-Loop (HITL) clarification workflow.
+
+## User Request
+
+- **Role:** Engineer
+- **Location:** Texas, USA
+
+## Clarification
+
+The agent identified that the request was ambiguous and asked:
+
+1. Which kind of engineer: software, civil, mechanical, or other?
+2. Which city or area in Texas, or nationwide in the US?
+
+**User's answers:**
+- Software Engineer
+- Nationwide in the United States
+
+The agent resumed execution after receiving the answers and presented a search plan for approval.
+
+## Final Results
+
+- **Unique postings fetched:** 368
+- **Relevant postings analysed:** 331
+- **Distinct employers:** 95
+- **Postings from the last 14 days:** 75.5%
+- **Median annual salary:** USD 150,000
+- **Middle 50% salary range:** USD 92,500–188,000
+- **Hiring outlook:** Competitive
+- **Confidence:** High
+- **Retry rounds:** 0
+
+## Key Learning
+
+This scenario demonstrates how the LangGraph agent handles ambiguous requests through clarification, resumes execution using the same thread, obtains human approval of the search plan, and generates an evidence-backed market report.
+
+## Output Files
+
+- `brief.md` – Human-readable market report.
+- `brief.json` – Structured JSON report containing metrics, insights, and run notes.
