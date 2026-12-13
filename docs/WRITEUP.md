@@ -1,36 +1,105 @@
-# Talent Market Scout Agent: write-up
+# Talent Market Scout Agent: Technical Write-up
 
 ## Architecture
-The agent is a LangGraph `StateGraph` over one typed state (`agent/state.py`). Nodes follow the reference flow:
-`intake → [clarify] → plan_search → [review_plan] → fetch_postings ⇄ broaden_search → compute_stats → extract_skills_batch ×N → aggregate_skills → write_brief`.
-Both required decisions are conditional edges implemented as small pure functions (`agent/routing.py`): *request clear?* and *enough postings?* (≥ 30 relevant postings, or 2 retries used up).
 
-I split the work by what each side is good at. **The LLM handles language and judgement**: deciding whether a request is clear and what to ask, drafting the search plan,
-choosing tool calls, extracting skills from posting text, and phrasing the brief. **Python handles every number**: posting counts, recency, top employers, salary median and
-quartiles, disclosure rate, skill merging/counting (once per posting) and confidence tags. The jobs API is a LangChain `@tool` bound to the model; it returns a short summary to
-the model and the full postings as an out-of-band artifact, which keeps the context small. Skill extraction runs as parallel batches via `Send` (the >200-posting requirement is
-met by always batching at 40). The brief is built from *facts* computed in Python; the LLM may only reword them, and any number it writes that is not in the cited fact is
-rejected and replaced by the fact sentence. I chose this so that "every number traces back to real postings" is enforced by code, not by a prompt.
+The agent is implemented as a LangGraph `StateGraph` using one typed state (`agent/state.py`). Its workflow follows this sequence:
 
-## Human-in-the-loop
-`clarify` calls `interrupt()` with 1-3 questions. `MemorySaver` stores the paused state under a `thread_id`; the UI resumes with `Command(resume=answers)` on the same thread. The node
-re-runs, `interrupt()` returns the answers, they are recorded in `qa_history` (and in the run notes), and control returns to `intake`, which re-interprets the request with the answers.
-I cap this at two rounds so a vague answer ("anything") cannot loop: after that the agent proceeds with a recorded assumption. An optional second interrupt lets the user approve or edit the
-search plan before any API quota is spent. Nothing before `interrupt()` in a node has side effects, because the node re-executes on resume.
+`intake → [clarify] → plan_search → [review_plan] → fetch_postings ⇄ broaden_search → compute_stats → extract_skills_batch × N → aggregate_skills → write_brief`
 
-## Failure modes (what it gets wrong, and why)
-- **Skill counts are lower bounds.** Adzuna returns truncated descriptions (~500 chars), so skills listed late in a posting are missed.
-- **Hiring outlook is weakly grounded.** There is no supply-side data (candidates, time-to-fill). The label is a judgement from demand signals; I attach a confidence tag but it is still the least evidence-based part of the brief.
-- **Strict relevance filter.** A posting must contain every word of one title variant; "Data Analytics Specialist" is dropped for "Data Analyst". That can understate volume and trigger needless broadening.
-- **Salary data is thin and biased.** Only employer-stated pay counts (Adzuna's own estimates are excluded), so the sample is the employers who disclose pay. Unit detection relies on text hints; ambiguous values are excluded rather than guessed. No currency conversion.
-- **Sampling, not census.** We analyse the pages we fetch (sorted by Adzuna relevance), not every posting; the API's total match count is reported separately and is fuzzy.
-- **Broadening can drift.** Retry 2 widens the location, so results may include postings outside the requested place (flagged in the notes).
-- **LLM variability.** Whether "Texas" triggers a question depends on the model's judgement; malformed output is retried and then falls back to a deterministic brief, but the clarity decision itself is not deterministic.
-- **Tested offline only in my build environment:** the graph, routing, pause/resume, retries, batching and analysis are covered by automated tests using a scripted fake model and mocked HTTP; live Adzuna/LLM behaviour is checked by running the sample commands.
+Both required decisions use conditional edges implemented as pure routing functions (`agent/routing.py`): whether the request is sufficiently clear and whether enough relevant job postings have been retrieved (at least 30 relevant postings, or two retries have been exhausted).
 
-## What's next
-1. Persistent checkpointer (SQLite/Postgres) so paused runs survive restarts; deploy the Streamlit app.
-2. A LangGraph `Store` for long-term preferences (currency, usual markets).
-3. Better relevance: embeddings or an LLM relevance check instead of token matching; and a second data source to cross-check volume and pay.
-4. Calibrate the outlook against a labelled set of roles, and add supply proxies (e.g. posting age distribution, repost rate).
-5. FX conversion and a salary-unit classifier; evaluation harness that replays saved postings to compare prompt versions.
+The system separates LLM responsibilities from deterministic Python operations.
+
+**The LLM handles language and judgement:** interpreting requests, identifying ambiguity, generating clarification questions, drafting search plans, selecting tool calls, extracting skills from job descriptions, and writing the market brief.
+
+**Python handles numerical calculations:** posting counts, recency, employer distribution, salary median and quartiles, salary disclosure rates, skill normalization and counting, and confidence levels.
+
+The jobs API is exposed as a LangChain `@tool` and bound to the model. It returns a concise summary to the LLM while keeping complete job-posting data available separately, reducing unnecessary context usage.
+
+Skill extraction uses parallel batches through LangGraph `Send`. Postings are processed in batches of 40, supporting the requirement to handle more than 200 postings.
+
+The final report is generated from facts calculated by Python. The LLM can explain these facts but cannot introduce unsupported numerical claims. If generated text contains a number that does not match the underlying evidence, the application replaces it with the corresponding fact-based statement.
+
+This design ensures that numerical insights remain traceable to retrieved job postings rather than depending on LLM-generated estimates.
+
+## Human-in-the-Loop (HITL)
+
+The application implements human-in-the-loop functionality using LangGraph's `interrupt()` and `Command(resume=...)`.
+
+During the clarification stage, the agent pauses and asks one to three questions when important information is missing. `MemorySaver` stores the paused graph state using a `thread_id`. The Streamlit interface resumes execution with `Command(resume=answers)` using the same thread ID.
+
+After resumption, the answers are recorded in `qa_history` and included in the run notes. The agent reinterprets the request using the additional information before continuing.
+
+Clarification is limited to two rounds to prevent indefinite questioning. If the request remains unclear, the agent proceeds using a recorded assumption.
+
+A second optional interruption allows the user to review, approve, or edit the search plan before any job API calls are made. This provides control over the search criteria and avoids unnecessary API usage.
+
+The graph uses checkpointing to preserve execution state across interruptions. Nodes are designed to avoid performing external side effects before an interruption, because interrupted nodes may execute again when resumed.
+
+## Failure Modes and Limitations
+
+- **Skill counts are lower bounds:** Adzuna returns descriptions that may be truncated to approximately 500 characters. Skills mentioned later in a job description may therefore be missed.
+
+- **Hiring outlook is weakly grounded:** The application uses demand signals to classify the market as Favourable, Competitive, or Hard to fill. It does not have direct candidate-supply, time-to-fill, or applicant-competition data. Confidence labels communicate this limitation.
+
+- **Strict relevance filtering:** A posting must match every word of a title variant. This can exclude relevant postings with different wording and may understate job-market volume.
+
+- **Salary data is limited and potentially biased:** Only employer-disclosed compensation is included. Adzuna's estimated salary values are excluded. Salary units are identified using text-based hints, and ambiguous values are excluded rather than guessed. Currency conversion is not currently implemented.
+
+- **Sampling rather than a complete market census:** The application analyses the job postings retrieved from the API, sorted by Adzuna relevance. The API's total match count is reported separately and should not be interpreted as the number of postings fully analysed.
+
+- **Search broadening can introduce location drift:** The second retry can expand the search location. As a result, some postings may be outside the originally requested location. This limitation is disclosed in the run notes.
+
+- **LLM variability:** Clarification decisions and skill extraction depend partly on model judgement. Malformed outputs are retried, with deterministic fallback behaviour where implemented. The clarity decision itself is not fully deterministic.
+
+- **API and model availability:** Live execution depends on valid Adzuna credentials, a working Gemini API connection, available API quota, and network connectivity.
+
+## Testing and Validation
+
+The project includes automated tests covering graph execution, conditional routing, human-in-the-loop pause and resume, search broadening, batching, and analysis. These tests use a scripted fake model and mocked HTTP responses to validate application behaviour without depending on live external services.
+
+In addition, the deployed Streamlit application was manually tested using live Adzuna and Gemini integrations.
+
+The following scenarios were successfully verified:
+
+1. **Clear request:** Data Analyst in Bengaluru. The application retrieved and analysed 62 relevant job postings and generated a market brief.
+
+2. **Ambiguous request:** Engineer in Texas. The agent requested clarification about the engineering discipline and target location. After receiving the answers, it resumed execution and analysed 331 relevant job postings across the United States.
+
+3. **Human-in-the-loop search-plan review:** The application displayed the proposed search plan and allowed approval before fetching job postings.
+
+4. **Report generation:** The application generated structured JSON and Markdown reports, along with run notes and raw JSON output. Both JSON and Markdown report downloads were verified.
+
+5. **Search broadening and retries:** Marine Biologist in Nome, Alaska. The initial search returned no relevant postings. The agent performed two broadening retries by expanding the date range, adding related job titles, and widening the location. It ultimately analysed three relevant postings and clearly reported the limited data and low confidence.
+
+These live tests verified the integration between the Streamlit interface, LangGraph workflow, Adzuna job-search API, and Gemini model.
+
+The retry test also confirmed that the application continues with available data after exhausting its retry limit and communicates the resulting data limitations instead of presenting unsupported conclusions.
+
+## What's Next
+
+1. **Persistent checkpointing:** Replace the in-memory checkpointer with SQLite or PostgreSQL so paused workflows can survive application restarts.
+
+2. **Long-term preferences:** Introduce a LangGraph Store to maintain user preferences such as preferred currency, job markets, and search settings.
+
+3. **Improved relevance matching:** Explore embedding-based retrieval or LLM-assisted relevance checking to improve job-posting filtering and reduce missed matches.
+
+4. **Additional data sources:** Integrate another job-market data provider to cross-check posting volume, employer demand, and compensation information.
+
+5. **Hiring outlook evaluation:** Calibrate hiring-outlook classifications against labelled market data and introduce supply-side indicators such as posting age distribution and repost frequency.
+
+6. **Compensation improvements:** Add currency conversion, more robust salary-unit classification, and an evaluation framework to compare analysis results across prompt versions.
+
+## Deployment
+
+The application is deployed using Streamlit Community Cloud and connected to the public GitHub repository.
+
+- **Frontend:** Streamlit
+- **Workflow orchestration:** LangGraph
+- **LLM integration:** LangChain with Google Gemini
+- **Job data provider:** Adzuna API
+- **Data validation:** Pydantic
+- **Checkpointing:** LangGraph MemorySaver
+- **Version control:** Git and GitHub
+
+API credentials are stored in Streamlit Secrets and are not committed to the public repository.
